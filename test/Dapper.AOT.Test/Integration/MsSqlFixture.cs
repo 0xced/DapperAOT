@@ -1,8 +1,11 @@
-﻿using Microsoft.Data.SqlClient;
-using System.Data;
+﻿using System;
+using Microsoft.Data.SqlClient;
+using System.Data.Common;
 using System.Threading.Tasks;
 using Testcontainers.MsSql;
+using Testcontainers.Xunit;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Dapper.AOT.Test.Integration;
 
@@ -12,44 +15,35 @@ public class SharedMsSqlClient : ICollectionFixture<MsSqlFixture>
     public const string Collection = nameof(SharedMsSqlClient);
 }
 
-public sealed class MsSqlFixture : IAsyncLifetime
+public class MsSqlFixture(IMessageSink messageSink) : DbContainerFixture<MsSqlBuilder, MsSqlContainer>(messageSink)
 {
-    private readonly MsSqlContainer _msSqlContainer = new MsSqlBuilder()
-        .Build();
+    private DbConnection? _connection;
 
-    public string ConnectionString { get; private set; } = null!;
+    public DbConnection MsSqlConnection => _connection ?? throw new InvalidOperationException($"The connection is only available after {nameof(InitializeAsync)} has executed.");
 
-    private SqlConnection? _sharedConnection;
+    public override DbProviderFactory DbProviderFactory => SqlClientFactory.Instance;
 
-    public SqlConnection MsSqlConnection
-        => _sharedConnection ??= CreateOpenConnection();
+    protected override MsSqlBuilder Configure(MsSqlBuilder builder) => builder.WithImage("mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04");
 
-    public SqlConnection CreateOpenConnection()
+    protected override async Task InitializeAsync()
     {
-        var conn = new SqlConnection(ConnectionString);
-        conn.Open();
-        return conn;
+        await base.InitializeAsync();
+
+        _connection = CreateConnection();
+        await _connection.OpenAsync();
     }
 
-    async Task IAsyncLifetime.InitializeAsync()
+    protected override async Task DisposeAsyncCore()
     {
-        await _msSqlContainer.StartAsync();
-        ConnectionString = _msSqlContainer.GetConnectionString();
-    }
+        await base.DisposeAsyncCore();
 
-    async Task IAsyncLifetime.DisposeAsync()
-    {
-        await using (_msSqlContainer)
+        if (_connection != null)
         {
-            var tmp = _sharedConnection;
-            _sharedConnection = null;
-            if (tmp is not null)
-            {
-                tmp.Close();
-#if NET6_0_OR_GREATER
-                await tmp.DisposeAsync();
+#if NETFRAMEWORK
+            _connection.Dispose();
+#else
+            await _connection.DisposeAsync();
 #endif
-            }
         }
     }
 }

@@ -1,21 +1,19 @@
-﻿using Microsoft.Data.SqlClient;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Data;
+using System.Data.Common;
 using System.Linq;
 using Xunit;
 
 namespace Dapper.AOT.Test.Integration;
 
 [Collection(SharedSqlClient.Collection)]
-public class BatchTests : IDisposable
+public class BatchTests(SqlClientFixture database) : IDisposable
 {
-    private readonly SqlConnection connection;
-    void IDisposable.Dispose() => connection?.Dispose();
-
-    public BatchTests(SqlClientFixture database) => connection = database.CreateConnection();
+    private readonly DbConnection connection = database.CreateConnection();
+    void IDisposable.Dispose() => connection.Dispose();
 
     private Command<string> Batch => connection.Command("insert " + SqlClientFixture.AotIntegrationBatchTests + "(Name) values (@name)", handler: CustomHandler.Instance);
 

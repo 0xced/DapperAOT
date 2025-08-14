@@ -1,7 +1,11 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Data.Common;
+using System.Threading.Tasks;
 using Npgsql;
 using Testcontainers.PostgreSql;
+using Testcontainers.Xunit;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Dapper.AOT.Test.Integration;
 
@@ -11,42 +15,21 @@ public class SharedPostgresqlClient : ICollectionFixture<PostgresqlFixture>
     public const string Collection = nameof(SharedPostgresqlClient);
 }
 
-public sealed class PostgresqlFixture : IAsyncLifetime
+public sealed class PostgresqlFixture(IMessageSink messageSink) : DbContainerFixture<PostgreSqlBuilder, PostgreSqlContainer>(messageSink)
 {
-    private readonly PostgreSqlContainer _postgresContainer = new PostgreSqlBuilder()
-        .WithImage("postgres:15-alpine")
-        .Build();
+    private DbConnection? _connection;
 
-    public string ConnectionString { get; private set; } = null!;
+    public DbConnection NpgsqlConnection => _connection ?? throw new InvalidOperationException($"The connection is only available after {nameof(InitializeAsync)} has executed.");
 
-    private NpgsqlConnection? _sharedConnection;
+    public override DbProviderFactory DbProviderFactory => NpgsqlFactory.Instance;
 
-    public NpgsqlConnection NpgsqlConnection
-        => _sharedConnection ??= CreateOpenConnection();
+    protected override PostgreSqlBuilder Configure(PostgreSqlBuilder builder) => builder.WithImage("postgres:15-alpine");
 
-    public NpgsqlConnection CreateOpenConnection()
+    protected override async Task InitializeAsync()
     {
-        var conn = new NpgsqlConnection(ConnectionString);
-        conn.Open();
-        return conn;
-    }
+        await base.InitializeAsync();
 
-    async Task IAsyncLifetime.InitializeAsync()
-    {
-        await _postgresContainer.StartAsync();
-        ConnectionString = _postgresContainer.GetConnectionString();
-    }
-
-    async Task IAsyncLifetime.DisposeAsync()
-    {
-        await using (_postgresContainer)
-        {
-            var tmp = _sharedConnection;
-            _sharedConnection = null;
-            if (tmp is not null)
-            {
-                await tmp.DisposeAsync();
-            }
-        }
+        _connection = CreateConnection();
+        await _connection.OpenAsync();
     }
 }

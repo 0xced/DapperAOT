@@ -52,6 +52,7 @@
         <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic.CodeFix.Testing.XUnit" />
         <PackageReference Include="Testcontainers.PostgreSql" />
         <PackageReference Include="Testcontainers.MsSql" />
+        <PackageReference Include="Testcontainers.Xunit" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(TargetFramework)'!='net48'">

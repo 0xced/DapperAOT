@@ -1,16 +1,15 @@
-﻿using Microsoft.Data.SqlClient;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using Xunit;
 
 namespace Dapper.AOT.Test.Integration;
 
 [Collection(SharedSqlClient.Collection)]
-public class DynamicTests : IDisposable
+public class DynamicTests(SqlClientFixture database) : IDisposable
 {
-    private readonly SqlConnection connection;
-    void IDisposable.Dispose() => connection?.Dispose();
-    public DynamicTests(SqlClientFixture database) => connection = database.CreateConnection();
+    private readonly DbConnection connection = database.CreateConnection();
+    void IDisposable.Dispose() => connection.Dispose();
 
     [SkippableFact]
     public void CanAccessDynamicData()

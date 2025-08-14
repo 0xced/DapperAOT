@@ -1,5 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.Common;
 using System.Threading.Tasks;
@@ -10,7 +9,7 @@ namespace Dapper.AOT.Test.Integration;
 [Collection(SharedSqlClient.Collection)]
 public class QueryTests : IDisposable
 {
-    private readonly SqlConnection connection;
+    private readonly DbConnection connection;
     void IDisposable.Dispose() => connection?.Dispose();
     public QueryTests(SqlClientFixture database) => connection = database.CreateConnection();
 

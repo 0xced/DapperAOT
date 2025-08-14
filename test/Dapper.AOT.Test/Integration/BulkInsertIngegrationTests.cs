@@ -13,12 +13,12 @@ public class BulkInsertIntegrationTests : IDisposable
     private readonly SqlConnection _connection;
     public BulkInsertIntegrationTests(SqlClientFixture fixture)
     {
-        _connection = fixture.CreateConnection();
+        _connection = (SqlConnection)fixture.CreateConnection();
         _connection.Open();
         _connection.Execute("create table #target(id int not null, name nvarchar(100) not null)");
     }
 
-    public void Dispose() => _connection?.Dispose();
+    public void Dispose() => _connection.Dispose();
 
     static IEnumerable<Foo> GenerateRows(int count)
     {
