@@ -133,7 +133,8 @@ public sealed partial class DapperInterceptorGenerator : InterceptorGeneratorBas
             var additionalState = AdditionalCommandState.Parse(Inspection.GetSymbol(ctx, op), map, null);
 
             Debug.Assert(!flags.HasAny(OperationFlags.DoNotGenerate), "should have already exited");
-            return new SuccessSourceState(location, op.TargetMethod, flags, sql, resultType, argExpression?.Type, parameterMap, additionalState);
+            var interceptableLocation = ctx.SemanticModel.GetInterceptableLocation(ie);
+            return new SuccessSourceState(location, interceptableLocation, op.TargetMethod, flags, sql, resultType, argExpression?.Type, parameterMap, additionalState);
         }
         catch (Exception ex)
         {
@@ -288,12 +289,9 @@ public sealed partial class DapperInterceptorGenerator : InterceptorGeneratorBas
             const bool useUnsafe = false;
             int usageCount = 0;
 
-            foreach (var op in grp.OrderBy(row => row.Location, CommonComparer.Instance))
+            foreach (var op in grp.OrderBy(row => row.Location, CommonComparer.Instance).Where(x => x.InterceptableLocation != null))
             {
-                var loc = op.Location.GetLineSpan();
-                var start = loc.StartLinePosition;
-                sb.Append("[global::System.Runtime.CompilerServices.InterceptsLocationAttribute(")
-                    .AppendVerbatimLiteral(ctx.GetInterceptorFilePath(op.Location.SourceTree)).Append(", ").Append(start.Line + 1).Append(", ").Append(start.Character + 1).Append(")]").NewLine();
+                sb.Append(op.InterceptableLocation!);
                 usageCount++;
             }
 
@@ -1505,6 +1503,7 @@ public sealed partial class DapperInterceptorGenerator : InterceptorGeneratorBas
     internal sealed class SuccessSourceState : SourceState
     {
         public new Location Location => base.Location!; // assert non-null
+        public InterceptableLocation? InterceptableLocation { get; }
 
         public OperationFlags Flags { get; }
         public string? Sql { get; }
@@ -1514,10 +1513,11 @@ public sealed partial class DapperInterceptorGenerator : InterceptorGeneratorBas
         public ITypeSymbol? ParameterType { get; }
         public AdditionalCommandState? AdditionalCommandState { get; }
 
-        public SuccessSourceState(Location location, IMethodSymbol method, OperationFlags flags, string? sql,
+        public SuccessSourceState(Location location, InterceptableLocation? interceptableLocation, IMethodSymbol method, OperationFlags flags, string? sql,
             ITypeSymbol? resultType, ITypeSymbol? parameterType, string parameterMap,
             AdditionalCommandState? additionalCommandState) : base(location)
         {
+            InterceptableLocation = interceptableLocation;
             Flags = flags;
             Sql = sql;
             ResultType = resultType;

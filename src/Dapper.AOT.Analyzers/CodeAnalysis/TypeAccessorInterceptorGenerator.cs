@@ -62,7 +62,8 @@ public sealed partial class TypeAccessorInterceptorGenerator : InterceptorGenera
             return null;
         }
 
-        return new SourceState(loc!, parameterType!, op.TargetMethod);
+        var interceptableLocation = ctx.SemanticModel.GetInterceptableLocation(ie, cancellationToken);
+        return new SourceState(loc!, interceptableLocation, parameterType!, op.TargetMethod);
 
         bool TryParseParameterType(out ITypeSymbol? type)
         {
@@ -133,9 +134,9 @@ public sealed partial class TypeAccessorInterceptorGenerator : InterceptorGenera
 
                 foreach (var methodGroup in group.GroupBy(x => x.Method, SymbolEqualityComparer.Default))
                 {
-                    foreach (var usage in methodGroup)
+                    foreach (var usage in methodGroup.Where(x => x.InterceptableLocation != null))
                     {
-                        sb.WriteInterceptorsLocationAttribute(usage.Location);
+                        sb.WriteInterceptorsLocationAttribute(usage.InterceptableLocation!);
                     }
                     sb.WriteMethodForwarder((IMethodSymbol)methodGroup.Key!, typeCounter, ref methodCounter);
                 }
@@ -184,15 +185,18 @@ public sealed partial class TypeAccessorInterceptorGenerator : InterceptorGenera
     sealed class SourceState
     {
         public Location Location { get; }
+        public InterceptableLocation? InterceptableLocation { get; }
         public ITypeSymbol ParameterType { get; }
         public IMethodSymbol Method { get; }
 
         public SourceState(
             Location location,
+            InterceptableLocation? interceptableLocation,
             ITypeSymbol parameterType,
             IMethodSymbol method)
         {
             Location = location;
+            InterceptableLocation = interceptableLocation;
             ParameterType = parameterType;
             Method = method;
         }
@@ -230,13 +234,9 @@ public sealed partial class TypeAccessorInterceptorGenerator : InterceptorGenera
             _sb.Outdent().Outdent();
         }
 
-        public void WriteInterceptorsLocationAttribute(Location location)
+        public void WriteInterceptorsLocationAttribute(InterceptableLocation location)
         {
-            var loc = location.GetLineSpan();
-            var start = loc.StartLinePosition;
-            _sb.Append("[global::System.Runtime.CompilerServices.InterceptsLocationAttribute(")
-                .AppendVerbatimLiteral(loc.Path).Append(", ").Append(start.Line + 1).Append(", ").Append(start.Character + 1).Append(")]")
-                .NewLine();
+            _sb.Append(location);
         }
 
         public void WriteMethodForwarder(IMethodSymbol method, int customTypeNum, ref int methodNumber)

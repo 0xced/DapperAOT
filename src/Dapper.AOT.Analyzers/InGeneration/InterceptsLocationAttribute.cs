@@ -7,11 +7,10 @@
     [global::System.AttributeUsage(global::System.AttributeTargets.Method, AllowMultiple = true)]
     sealed file class InterceptsLocationAttribute : global::System.Attribute
     {
-        public InterceptsLocationAttribute(string path, int lineNumber, int columnNumber)
+        public InterceptsLocationAttribute(int version, string data)
         {
-            _ = path;
-            _ = lineNumber;
-            _ = columnNumber;
+            _ = version;
+            _ = data;
         }
     }
 }

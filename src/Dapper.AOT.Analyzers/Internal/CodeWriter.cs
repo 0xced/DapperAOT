@@ -122,6 +122,13 @@ internal sealed class CodeWriter
         return this;
     }
 
+    public CodeWriter Append(InterceptableLocation location)
+    {
+        Append($"// {location.GetDisplayLocation().Replace('\\', '/')}").NewLine();
+        Append($"[global::System.Runtime.CompilerServices.InterceptsLocation({location.Version}, \"{location.Data}\")]").NewLine();
+        return this;
+    }
+
     private void AppendAsValueTuple(ITypeSymbol value)
     {
         var members = value.GetMembers();
