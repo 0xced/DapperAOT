@@ -45,6 +45,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dapper.AOT.Test.Integration
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dapper.AOT.Test.Integration", "test\Dapper.AOT.Test.Integration\Dapper.AOT.Test.Integration.csproj", "{CAB51448-4F0D-497B-A035-2B7ACB2DD9EB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Testcontainers.Xunit", "..\testcontainers-dotnet\src\Testcontainers.Xunit\Testcontainers.Xunit.csproj", "{872F415B-A3FB-41B4-8713-1A390C0330A3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Testcontainers.MsSql", "..\testcontainers-dotnet\src\Testcontainers.MsSql\Testcontainers.MsSql.csproj", "{2510A851-CB62-4BFB-9F4E-AD9BF5B74435}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Testcontainers.PostgreSql", "..\testcontainers-dotnet\src\Testcontainers.PostgreSql\Testcontainers.PostgreSql.csproj", "{360B8B51-F0C0-4994-86F1-5A9171BF1327}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -91,6 +97,18 @@ Global
 		{CAB51448-4F0D-497B-A035-2B7ACB2DD9EB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CAB51448-4F0D-497B-A035-2B7ACB2DD9EB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CAB51448-4F0D-497B-A035-2B7ACB2DD9EB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{872F415B-A3FB-41B4-8713-1A390C0330A3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{872F415B-A3FB-41B4-8713-1A390C0330A3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{872F415B-A3FB-41B4-8713-1A390C0330A3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{872F415B-A3FB-41B4-8713-1A390C0330A3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2510A851-CB62-4BFB-9F4E-AD9BF5B74435}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2510A851-CB62-4BFB-9F4E-AD9BF5B74435}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2510A851-CB62-4BFB-9F4E-AD9BF5B74435}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2510A851-CB62-4BFB-9F4E-AD9BF5B74435}.Release|Any CPU.Build.0 = Release|Any CPU
+		{360B8B51-F0C0-4994-86F1-5A9171BF1327}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{360B8B51-F0C0-4994-86F1-5A9171BF1327}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{360B8B51-F0C0-4994-86F1-5A9171BF1327}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{360B8B51-F0C0-4994-86F1-5A9171BF1327}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -106,6 +124,9 @@ Global
 		{840EA1CA-62FF-409E-89F5-CD3BB269BAE3} = {9A846B95-90CE-4335-9043-48C5B8EA4FB8}
 		{9FA6A3B4-5722-40B2-8B58-F418F5D8C9A8} = {9A846B95-90CE-4335-9043-48C5B8EA4FB8}
 		{CAB51448-4F0D-497B-A035-2B7ACB2DD9EB} = {9A846B95-90CE-4335-9043-48C5B8EA4FB8}
+		{872F415B-A3FB-41B4-8713-1A390C0330A3} = {9A846B95-90CE-4335-9043-48C5B8EA4FB8}
+		{2510A851-CB62-4BFB-9F4E-AD9BF5B74435} = {9A846B95-90CE-4335-9043-48C5B8EA4FB8}
+		{360B8B51-F0C0-4994-86F1-5A9171BF1327} = {9A846B95-90CE-4335-9043-48C5B8EA4FB8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {A89CDAFA-494F-4168-9648-1138BA738D43}

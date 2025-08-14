@@ -23,7 +23,9 @@ public class MsSqlFixture(IMessageSink messageSink) : DbContainerFixture<MsSqlBu
 
     public override DbProviderFactory DbProviderFactory => SqlClientFactory.Instance;
 
-    protected override MsSqlBuilder Configure(MsSqlBuilder builder) => builder.WithImage("mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04");
+    protected override MsSqlBuilder Configure(MsSqlBuilder builder) => builder
+        .WithName("Dapper.AOT.Test.SharedMsSqlClient")
+        .WithImage("mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04");
 
     protected override async Task InitializeAsync()
     {

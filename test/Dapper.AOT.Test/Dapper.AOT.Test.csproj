@@ -50,9 +50,9 @@
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing.XUnit" />
         <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic.Analyzer.Testing.XUnit" />
         <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic.CodeFix.Testing.XUnit" />
-        <PackageReference Include="Testcontainers.PostgreSql" />
-        <PackageReference Include="Testcontainers.MsSql" />
-        <PackageReference Include="Testcontainers.Xunit" />
+        <ProjectReference Include="../../../testcontainers-dotnet/src/Testcontainers.PostgreSql/Testcontainers.PostgreSql.csproj" />
+        <ProjectReference Include="../../../testcontainers-dotnet/src/Testcontainers.MsSql/Testcontainers.MsSql.csproj" />
+        <ProjectReference Include="../../../testcontainers-dotnet/src/Testcontainers.Xunit/Testcontainers.Xunit.csproj" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(TargetFramework)'!='net48'">

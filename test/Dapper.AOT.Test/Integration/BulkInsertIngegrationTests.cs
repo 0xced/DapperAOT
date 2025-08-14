@@ -1,5 +1,4 @@
 ﻿using Microsoft.Data.SqlClient;
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Xunit;
@@ -8,17 +7,14 @@ namespace Dapper.AOT.Test.Integration;
 
 
 [Collection(SharedSqlClient.Collection)]
-public class BulkInsertIntegrationTests : IDisposable
+public class BulkInsertIntegrationTests
 {
     private readonly SqlConnection _connection;
     public BulkInsertIntegrationTests(SqlClientFixture fixture)
     {
-        _connection = (SqlConnection)fixture.CreateConnection();
-        _connection.Open();
+        _connection = (SqlConnection)fixture.OpenConnection();
         _connection.Execute("create table #target(id int not null, name nvarchar(100) not null)");
     }
-
-    public void Dispose() => _connection.Dispose();
 
     static IEnumerable<Foo> GenerateRows(int count)
     {

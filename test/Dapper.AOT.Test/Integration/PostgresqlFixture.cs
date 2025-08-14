@@ -23,7 +23,9 @@ public sealed class PostgresqlFixture(IMessageSink messageSink) : DbContainerFix
 
     public override DbProviderFactory DbProviderFactory => NpgsqlFactory.Instance;
 
-    protected override PostgreSqlBuilder Configure(PostgreSqlBuilder builder) => builder.WithImage("postgres:15-alpine");
+    protected override PostgreSqlBuilder Configure(PostgreSqlBuilder builder) => builder
+        .WithName("Dapper.AOT.Test.SharedPostgresqlClient")
+        .WithImage("postgres:15-alpine");
 
     protected override async Task InitializeAsync()
     {
